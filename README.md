@@ -9,7 +9,7 @@ Income per person grew in 126 of 141 countries. In 79 of them, more people now f
 ## Pages
 
 - **Story**: the findings, in five charts.
-- **Charts**: 17 charts on money, daily life, feelings and society. Mark any country on them.
+- **Charts**: 18 charts on money, daily life, feelings and society. Mark any country on them.
 - **Countries**: 32 measures for 217 countries, from 1990 to 2024.
 - **Compare**: any two measures, year by year.
 

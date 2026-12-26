@@ -11,8 +11,8 @@ import { useQuery } from './Countries.jsx'
 const PARTS = [
   ['Money', [['income', 'Income since 1960'], ['gap', 'Rich and poor'], ['ranks', 'Growth and size'], ['wealth', 'Wealth'], ['debt', 'Debt']]],
   ['Life', [['progress', 'Health and births'], ['cities', 'Cities'], ['births', 'Fewer children']]],
-  ['Feelings', [['spread', 'All countries'], ['where', 'Where feelings got worse'], ['suicide', 'Suicide'], ['partners', 'What goes with a good life']]],
-  ['Other people', [['alone', 'Living alone'], ['nordic', 'Nordic countries'], ['groups', 'Services and ties']]],
+  ['Feelings', [['spread', 'All countries'], ['where', 'Where feelings got worse'], ['money', 'When money gets harder'], ['suicide', 'Suicide'], ['partners', 'What goes with a good life']]],
+  ['Other people', [['alone', 'Living alone'], ['nordic', 'Nordic countries'], ['groups', 'Four groups of countries']]],
   ['Together', [['matrix', 'Every link'], ['profile', 'Two countries']]],
 ]
 const dollars = (v) => `$${Math.round(v).toLocaleString('en-US')}`
@@ -131,28 +131,76 @@ function Spread({ c, names, picked }) {
   )
 }
 
+// rows: [{ key, name, note, effect, low, high, gap, on }]
+function Bands({ rows, good, show }) {
+  const [low, high] = [Math.min(...rows.map((r) => r.low), 0), Math.max(...rows.map((r) => r.high), 0)]
+  const x = (v) => `${((v - low) / (high - low)) * 100}%`
+  return (
+    <ul className="bands">
+      {rows.map((r) => (
+        <li key={r.key} className={`${verdict(r, good)}${r.gap ? ' gap' : ''}${r.on ? ' on' : ''}`}>
+          <span>{r.name}<small>{r.note}</small></span>
+          <div><u style={{ left: x(0) }} /><i style={{ left: x(r.low), width: `calc(${x(r.high)} - ${x(r.low)})` }} /><s style={{ left: x(r.effect) }} /></div>
+          <b>{show(r)}</b>
+        </li>
+      ))}
+    </ul>
+  )
+}
+const verdict = (r, good) => (r.low * r.high <= 0 ? 'unclear' : good * r.effect > 0 ? 'better' : 'worse')
+
 function Where({ c }) {
   const [at, set] = useState(0)
-  const rows = c.rows.map((r) => [r[0], r[1 + at]])
-  const [low, high] = [Math.min(...rows.map((r) => r[1].low), 0), Math.max(...rows.map((r) => r[1].high), 0)]
-  const x = (v) => `${((v - low) / (high - low)) * 100}%`
-  const good = at ? 1 : -1
+  const rows = c.rows.map((r, i) => ({ key: r[0], name: r[0], note: `${r[1 + at].countries} countries`, gap: [1, 5].includes(i), ...r[1 + at] }))
   return (
     <>
       <Tabs label="Show" views={['Bad feelings', 'Someone to count on']} at={at} set={set} />
       <p className="unit">Percentage points per ten years, at the same income. The wide band is the likely range.</p>
-      <ul className="bands">
-        {rows.map(([name, e], i) => {
-          const clear = e.low * e.high > 0
+      <Bands rows={rows} good={at ? 1 : -1} show={(r) => (verdict(r, 1) === 'unclear' ? 'Not clear' : signed(r.effect, 1))} />
+    </>
+  )
+}
+
+function Money({ c, names, picked }) {
+  const [at, set] = useState(0)
+  const [, [effect, low, high], list] = c.views[at]
+  const rows = [
+    { key: 'all', name: 'All together', note: `${list.length} places`, effect, low, high },
+    ...list.map(([code, e, l, h, n], i) => ({ key: code, name: <Link to={`/countries/${code}`}>{names[code]}</Link>, note: `${n.toLocaleString('en-US')} people`, effect: e, low: l, high: h, gap: i === 0, on: code === picked })),
+  ]
+  return (
+    <>
+      <Tabs label="What changed" views={c.views.map((v) => v[0])} at={at} set={set} />
+      <p className="unit">Change in distress, on a scale from 0 to 12. Grey means one country alone is not clear.</p>
+      <Bands rows={rows} good={-1} show={(r) => signed(r.effect, 1)} />
+    </>
+  )
+}
+
+function Groups({ c, names, picked, plot }) {
+  const [at, set] = useState(0)
+  const [chosen, choose] = useState(null)
+  const mine = c.groups.findIndex(([, list]) => list.includes(picked))
+  const on = chosen ?? (mine >= 0 ? mine : 2)
+  const [, unit, digits, good, values] = c.later[at]
+  return (
+    <>
+      {plot('groups', 'Weak to strong services', 'Someone to count on', { log: false, middle: c.middle, xShow: (v) => plain(v), xTip: false, group: c.groups[on][1] })}
+      <div className="after"><h3>What changed later</h3><Tabs label="What changed later" views={c.later.map((v) => v[0])} at={at} set={set} /></div>
+      <div className="quad">
+        {c.groups.map(([name, list], i) => {
+          const [effect, low, high] = values[i]
+          const v = verdict({ effect, low, high }, good)
           return (
-            <li key={name} className={`${clear ? (good * e.effect > 0 ? 'better' : 'worse') : 'unclear'}${[1, 5].includes(i) ? ' gap' : ''}`}>
-              <span>{name}<small>{e.countries} countries</small></span>
-              <div><u style={{ left: x(0) }} /><i style={{ left: x(e.low), width: `calc(${x(e.high)} - ${x(e.low)})` }} /><s style={{ left: x(e.effect) }} /></div>
-              <b>{clear ? signed(e.effect, 1) : 'Not clear'}</b>
-            </li>
+            <button key={name} type="button" aria-pressed={i === on} className={v} onClick={() => choose(i)}>
+              <span>{name}</span>
+              <b>{signed(effect, digits)}{unit === '%' ? '%' : ''}</b>
+              <small>{unit === '%' ? '' : `${unit} `}per ten years{v === 'unclear' ? ', not clear' : ''}</small>
+            </button>
           )
         })}
-      </ul>
+      </div>
+      <p className="inside"><b>{c.groups[on][1].length} countries:</b> {c.groups[on][1].map((k) => names[k]).sort((a, b) => a.localeCompare(b)).join(', ')}</p>
     </>
   )
 }
@@ -219,11 +267,12 @@ export default function Charts() {
     births: (c) => <Births c={c} names={names} picked={picked} />,
     spread: (c) => <Spread c={c} names={names} picked={picked} />,
     where: (c) => <Where c={c} />,
+    money: (c) => <Money c={c} names={names} picked={picked} />,
     suicide: () => plot('suicide', 'Income per person', 'Suicides per 100,000 people', { yShow: (v) => plain(v, 0) }),
     partners: (c) => <Partners c={c} />,
     alone: () => plot('alone', 'Income per person', 'Homes with one person'),
     nordic: (c) => <Nordic c={c} names={names} picked={picked} />,
-    groups: (c) => plot('groups', 'Weak to strong services', 'Someone to count on', { log: false, middle: c.middle, xShow: (v) => plain(v), xTip: false }),
+    groups: (c) => <Groups key={picked} c={c} names={names} picked={picked} plot={plot} />,
     matrix: (c) => <Matrix labels={c.labels} r={c.r} />,
     profile: (c) => <Profile c={c} names={names} picked={picked} />,
   }

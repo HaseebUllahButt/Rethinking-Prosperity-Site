@@ -256,6 +256,18 @@ tbody td.better { color: var(--better-text); }
 .dots svg { cursor: crosshair; }
 .dots .dot { transition: none; }
 .dots .tag { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.dots .dot.off { opacity: 0.2; }
+.after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-block: 32px 16px; }
+.after h3 { font-size: 20px; }
+.quad { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.quad button { display: grid; gap: 4px; text-align: left; padding: 16px 18px; border: 2px solid transparent; border-radius: 8px; background: var(--raised); color: var(--ink); --c: var(--soft); }
+.quad button[aria-pressed='true'] { border-color: var(--ink); }
+.quad .worse { --c: var(--worse); }
+.quad .better { --c: var(--better); }
+.quad b { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+.quad b::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 10px; border-radius: 50%; background: var(--c); }
+.quad .unclear b::before { background: none; box-shadow: inset 0 0 0 2px var(--c); }
+.quad small { color: var(--soft); font-size: 14px; }
 .mid line { stroke: var(--soft); stroke-dasharray: none; }
 .hint span { opacity: 0.86; }
 .bars, .bands, .links, .profile { list-style: none; padding: 0; }
@@ -287,6 +299,10 @@ tbody td.better { color: var(--better-text); }
 .bands li.worse { --c: var(--worse); }
 .bands li.better { --c: var(--better); }
 .bands div { position: relative; height: 26px; }
+.bands a { text-decoration: none; }
+.bands a:hover { text-decoration: underline; }
+.bands .on span { font-weight: 700; }
+.bands .on small { font-weight: 400; }
 .bands u { position: absolute; inset-block: -8px; width: 1.5px; background: var(--soft); }
 .bands i { position: absolute; inset-block: 4px; border-radius: 4px; background: var(--c); opacity: 0.3; }
 .bands s { position: absolute; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--c); border: 2px solid var(--paper); }

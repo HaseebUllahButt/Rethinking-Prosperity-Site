@@ -5,7 +5,7 @@ import { useSize } from './arrow.jsx'
 const NAMED = ['USA', 'CHN', 'IND', 'PAK', 'NGA', 'BRA', 'DEU', 'JPN']
 
 // dots: [[country code, x, y], ...]
-export default function DotPlot({ dots, names, picked, onPick, xName, yName, xShow, yShow, log = false, middle, label, xTip = true }) {
+export default function DotPlot({ dots, names, picked, onPick, xName, yName, xShow, yShow, log = false, middle, label, xTip = true, group }) {
   const [ref, { w, h }] = useSize()
   const [hover, setHover] = useState(null)
   const small = w < 560
@@ -41,7 +41,7 @@ export default function DotPlot({ dots, names, picked, onPick, xName, yName, xSh
             <text x={0} y={12}>{yName}</text>
             <text x={w - pad.r} y={h - 6} textAnchor="end">{xName}</text>
           </g>
-          {dots.map((p) => <circle key={p[0]} className="dot" cx={x(p[1])} cy={y(p[2])} r={small ? 4 : 5} />)}
+          {dots.map((p) => <circle key={p[0]} className={!group || group.includes(p[0]) ? 'dot' : 'dot off'} cx={x(p[1])} cy={y(p[2])} r={small ? 4 : 5} />)}
           {named.map((p) => <text key={p[0]} className="tag" x={x(p[1])} y={y(p[2]) - 9} textAnchor="middle">{names[p[0]]}</text>)}
           {active && <circle className="chosen" cx={x(active[1])} cy={y(active[2])} r="8" />}
         </svg>
