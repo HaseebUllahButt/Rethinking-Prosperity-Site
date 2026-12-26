@@ -20,7 +20,7 @@ const STRAINS = {
   gini: ['Income inequality', (v) => `up ${v.toFixed(0)} Gini points`],
   wealth_top10: ['Wealth of the richest tenth', (v) => `up ${(v * 100).toFixed(0)}% of all wealth`],
 }
-const AUTHORS = ['Haseeb Ullah Butt', 'Salar Khan', 'Huda Noor', 'Ahmed Roshan']
+const AUTHORS = ['Haseeb Ullah Butt', 'Salar Khan', 'Huda Noor Ahmad', 'Ahmed Roshan']
 
 function Opening({ story }) {
   const [mode, setMode] = useState('real')
