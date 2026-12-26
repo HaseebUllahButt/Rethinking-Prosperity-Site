@@ -124,6 +124,7 @@ export default function ArrowField({ moves, mode, picked, onPick }) {
           <p>{dollars(active.x0)} → {dollars(active.x1)}</p>
           <p className={active.tone}>{Math.round(active.y0)}% → {Math.round(active.y1)}% bad feelings</p>
           <p className="soft">{active.from} to {active.to}</p>
+          {active.note && <p>{active.note}</p>}
           {picked === active.c && <Link to={`/countries/${active.c}`}>See everything on {active.n}</Link>}
         </div>
       )}

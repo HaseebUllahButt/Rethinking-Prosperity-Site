@@ -34,6 +34,7 @@ export default function Country() {
     )
   }
   const has = data.measures.filter((m) => data.data[m.key][code])
+  const asked = points(data.data.negative_affect[code]).pop()?.[0]
   const topics = [...new Set(has.map((m) => m.topic))]
   return (
     <main className="page country">
@@ -49,16 +50,28 @@ export default function Country() {
           const move = change(data.data[m.key][code])
           if (!move) return null
           const up = move.to > move.from
-          const color = tone(m.good, move.to - move.from)
+          const same = show(move.from, m) === show(move.to, m)
+          const color = same ? '' : tone(m.good, move.to - move.from)
           return (
             <div key={m.key} className={color}>
               <dt>{m.name}</dt>
-              <dd><Mark dx={11} dy={up ? -11 : 11} tone={color} size={22} head={9} />{show(move.from, m)} → {show(move.to, m)}</dd>
+              <dd>{same ? <><span className="flat" />{show(move.to, m)}, no change</> : <><Mark dx={11} dy={up ? -11 : 11} tone={color} size={22} head={9} />{show(move.from, m)} → {show(move.to, m)}</>}</dd>
             </div>
           )
         })}
       </dl>
-      <p className="note">The first three years on record against the last three.</p>
+      <p className="note">The first three years on record against the last three.{asked && asked < 2019 && ` The last feelings survey here was in ${asked}.`}</p>
+      {country.note && (
+        <div className="since">
+          <h2>{country.note.title}</h2>
+          <p>{country.note.text} <a href={country.note.source[1]}>{country.note.source[0]}</a></p>
+          <dl>
+            {country.note.facts.map(([name, value, text, source, url]) => (
+              <div key={name}><dt>{name}</dt><dd><b>{value}</b>{text} <a href={url}>{source}</a></dd></div>
+            ))}
+          </dl>
+        </div>
+      )}
       {topics.map((t) => (
         <section key={t}>
           <h2>{t}</h2>

@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { Mark } from './parts/arrow.jsx'
 import Story from './pages/Story.jsx'
 
+const Charts = lazy(() => import('./pages/Charts.jsx'))
 const Countries = lazy(() => import('./pages/Countries.jsx'))
 const Country = lazy(() => import('./pages/Country.jsx'))
 const Explore = lazy(() => import('./pages/Explore.jsx'))
@@ -28,7 +29,7 @@ export default function App() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
-    const page = { countries: 'Countries', explore: 'Compare' }[pathname.split('/')[1]]
+    const page = { charts: 'Charts', countries: 'Countries', explore: 'Compare' }[pathname.split('/')[1]]
     document.title = page ? `${page} | Rethinking Prosperity` : 'Rethinking Prosperity'
   }, [pathname])
   return (
@@ -36,6 +37,7 @@ export default function App() {
       <header className="top">
         <Link to="/" className="brand"><Mark dx={13} dy={-13} tone="worse" size={22} head={10} />Rethinking Prosperity</Link>
         <nav aria-label="Pages">
+          <NavLink to="/charts">Charts</NavLink>
           <NavLink to="/countries">Countries</NavLink>
           <NavLink to="/explore">Compare</NavLink>
           <a href="/data/paper.pdf">Paper</a>
@@ -45,6 +47,7 @@ export default function App() {
       <Suspense fallback={<main className="waiting" aria-busy="true" />}>
         <Routes>
           <Route path="/" element={<Story />} />
+          <Route path="/charts" element={<Charts />} />
           <Route path="/countries" element={<Countries />} />
           <Route path="/countries/:code" element={<Country />} />
           <Route path="/explore" element={<Explore />} />

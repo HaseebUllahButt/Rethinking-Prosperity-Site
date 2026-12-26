@@ -4,16 +4,17 @@ import { line } from 'd3-shape'
 import { useSize } from './arrow.jsx'
 
 // lines: [{ name, tone, points: [[year, value], ...] }]
-export default function LineChart({ lines, format, label, height = 260, log = false, years, names = false }) {
+export default function LineChart({ lines, format, label, height = 260, log = false, years, names = false, domain, marks: given }) {
   const [ref, { w }] = useSize()
   const [year, setYear] = useState(null)
   const all = lines.flatMap((l) => l.points)
   const values = all.map((p) => p[1])
   const span = years ?? [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0]))]
   let [low, high] = [Math.min(...values), Math.max(...values)]
+  if (domain) [low, high] = domain
   if (low === high) { low -= 1; high += 1 }
   const y = (log ? scaleLog().domain([low, high]) : scaleLinear().domain([low, high]).nice(4)).range([height - 28, names ? 26 : 12])
-  const ticks = log ? [low, high] : y.ticks(4)
+  const ticks = given ?? (log ? [low, high] : y.ticks(4))
   const step = log ? 1 : ticks[1] - ticks[0]
   const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9))
   const left = Math.max(...ticks.map((t) => format(t, digits).length)) * 7.6 + 14
