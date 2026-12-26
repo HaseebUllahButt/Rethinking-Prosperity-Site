@@ -32,4 +32,4 @@ python pipeline/website.py ../Rethinking-Prosperity-Site/public/data
 
 ## Authors
 
-Haseeb Ullah Butt, Huda Noor Ahmad, Jameel Anwar and Ahmed Roshan.
+Haseeb Ullah Butt, Huda Noor Ahmad and Jameel Anwar.
