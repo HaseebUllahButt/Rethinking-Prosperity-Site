@@ -2,6 +2,8 @@
 
 Income per person grew in 126 of 141 countries. In 79 of them, more people now feel worry, sadness or anger. This site shows what changed, country by country.
 
+[Open the website](https://rethinking-prosperity.130-210-33-163.sslip.io)
+
 ![One arrow for each country, from its first years to its last](docs/preview.png)
 
 ## Pages
